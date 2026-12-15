@@ -4,6 +4,8 @@
 
 Selbst gehostete Web-App für den 3D-Druck im Homelab: **Filament-, Material- und Zubehörbestand**, **Bambu Lab AMS live**, **RFID-Tags** (auch auf Fremdhersteller-Spulen), **Druckerstatus**, **Bibliothek** und **Kalkulation mit Angeboten** – in einem Docker-Container, optimiert für Desktop und Handy.
 
+Projektseite: [3D Print Manager auf powerscripting.de](https://powerscripting.de/projekte/3d-manager.html)
+
 ![Filament](docs/screenshots/filament.png)
 
 ## Funktionen
