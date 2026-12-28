@@ -109,10 +109,10 @@ curl -fsSL https://raw.githubusercontent.com/Qu3ntyn83/3D-Print-Manager/main/scr
 sudo bash migrate.sh
 ```
 
-**Druckdateien und Backups auf ein NAS (SMB)** – z. B. `\\192.168.178.241\Docker\3D-Manager`:
+**Druckdateien und Backups auf ein NAS (SMB)** – z. B. `\\192.168.1.20\Docker\3D-Manager`:
 
 ```bash
-sudo bash scripts/move-storage-to-smb.sh        # Variablen: NAS, SHARE, SUBDIR, MNT
+sudo NAS=192.168.1.20 bash scripts/move-storage-to-smb.sh   # NAS ist Pflicht; optional SHARE, SUBDIR, MNT
 ```
 
 Das Skript hängt die Freigabe per systemd dauerhaft ein (Docker startet erst danach), kopiert `data/library` und `data/backups`, ergänzt `docker-compose.override.yml` und startet neu. Fehlt das NAS, startet der Container nicht, statt leer weiterzulaufen. Die Datenbank bleibt lokal (SQLite über SMB ist nicht sperrsicher), ihre täglichen Sicherungen liegen aber auf dem NAS.
@@ -205,7 +205,7 @@ Ein Tag ist nur eine ID. Was Bambu über den Tag meldet (Material/Farbe), wird n
 
 Handy-Browser können Bambu-Tags (MIFARE Classic) nicht lesen. Dafür gibt es die kleine **Android-App** (`android/`): Sie zeigt die normale Oberfläche und liest den Tag, sobald eine Spule ans Handy gehalten wird – auch wenn die App geschlossen ist.
 
-- **Download:** [3D-Manager.apk](https://github.com/Qu3ntyn83/3D-Print-Manager/releases/download/android/3D-Manager.apk) (oder im Browser auf dem Handy unter ⋯ → „Android-App mit NFC laden“). Beim ersten Start die Adresse des 3D Print Manager eingeben, z. B. `http://192.168.178.42:8095`.
+- **Download:** [3D-Manager.apk](https://github.com/Qu3ntyn83/3D-Print-Manager/releases/download/android/3D-Manager.apk) (oder im Browser auf dem Handy unter ⋯ → „Android-App mit NFC laden“). Beim ersten Start die Adresse des 3D Print Manager eingeben, z. B. `http://192.168.1.10:8095`.
 - Die Datei wird vom Workflow **Android-App** als Release `android` veröffentlicht – nur wenn die Secrets `ANDROID_KEYSTORE_BASE64` und `ANDROID_KEYSTORE_PASSWORD` gesetzt sind (Repository → Settings → Secrets and variables → Actions). Diesen Release nicht löschen; neu anlegen: Actions → Android-App → Run workflow.
 - **Was gelesen wird:** immer die UID. Handys mit NXP-NFC-Chip (z. B. Pixel, viele Xiaomi/OnePlus) lesen zusätzlich die Bambu-Daten – Spulen-ID, Material, Farbe, Gewicht, Temperaturen, Produktionsdatum. Viele Samsung-Geräte unterstützen MIFARE Classic nicht; dort reicht die UID für die Zuordnung, Material/Farbe ergänzt das AMS.
 - **Ablauf:** Tag unbekannt → wird angelegt und lässt sich einer Inventar-Spule zuordnen. Tag bekannt → zeigt die Spule mit Restmenge, „Spule öffnen“. Bei offenem Scanner (⌗) mit „Inventur“ zählt der NFC-Scan wie ein QR-Code. Sieht das AMS den Tag später, werden beide Einträge automatisch zusammengeführt.
@@ -290,13 +290,15 @@ tests/                pytest (läuft in GitHub Actions)
 
 Tests lokal: `pip install -r requirements.txt pytest && python -m pytest -q tests`. GitHub Actions testet jeden Push/PR und baut bei `main` und Tags `v*` das Image `ghcr.io/qu3ntyn83/3d-print-manager` (übergangsweise zusätzlich unter dem alten Namen `3d-manager`).
 
+Änderungen stehen im [CHANGELOG](CHANGELOG.md), Hinweise zu Schwachstellen in [SECURITY.md](SECURITY.md).
+
 ## Haftungsausschluss
 
 Die Bambu-Cloud-Schnittstelle ist inoffiziell (dieselbe, die Bambu Studio nutzt) und kann sich jederzeit ändern. Dieses Projekt ist nicht mit Bambu Lab verbunden. Quellen und Lizenzen der enthaltenen Daten: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Autor
 
-**[Qu3ntyn83](https://github.com/Qu3ntyn83)** – Idee, Anforderungen und Test im eigenen Homelab (Bambu Lab H2S mit AMS 2 Pro).
+**Torsten Weise** ([Qu3ntyn83](https://github.com/Qu3ntyn83)) – Idee, Anforderungen und Test im eigenen Homelab (Bambu Lab H2S mit AMS 2 Pro).
 
 ## Unterstützen
 

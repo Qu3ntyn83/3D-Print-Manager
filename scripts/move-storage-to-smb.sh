@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Druckdateien (Bibliothek) und Backups des 3D Print Manager auf eine SMB-Freigabe (NAS) umziehen.
 #
-#   sudo bash scripts/move-storage-to-smb.sh
+#   sudo NAS=192.168.1.20 bash scripts/move-storage-to-smb.sh
 #
-# Standard: \\192.168.178.241\Docker\3D-Manager  →  library/ und backups/
+# Ziel: \\<NAS>\Docker\3D-Manager  →  library/ und backups/
 # Die Datenbank (data/inventar.db) bleibt lokal: SQLite über SMB ist nicht sperrsicher.
 # Ihre täglichen Sicherungen liegen danach aber mit auf dem NAS.
 #
-# Variablen (optional): NAS, SHARE, SUBDIR, APP_DIR, MNT, SMB_USER, SMB_VERS
+# Variablen: NAS (Pflicht); optional SHARE, SUBDIR, APP_DIR, MNT, SMB_USER, SMB_VERS
 set -euo pipefail
 
-NAS="${NAS:-192.168.178.241}"
+NAS="${NAS:-}"
 SHARE="${SHARE:-Docker}"
 SUBDIR="${SUBDIR:-3D-Manager}"
 APP_DIR="${APP_DIR:-/opt/3d-manager}"
@@ -42,7 +42,8 @@ write_override() {
 }
 [ "${SOURCE_ONLY:-0}" = "1" ] && return 0 2>/dev/null
 
-[ "$(id -u)" -eq 0 ] || die "Bitte mit sudo ausführen: sudo bash $0"
+[ -n "$NAS" ] || die "NAS-Adresse fehlt: sudo NAS=192.168.1.20 bash $0"
+[ "$(id -u)" -eq 0 ] || die "Bitte mit sudo ausführen: sudo NAS=$NAS bash $0"
 [ -f "$APP_DIR/docker-compose.yml" ] || die "$APP_DIR/docker-compose.yml nicht gefunden (APP_DIR=/pfad setzen)"
 if docker compose version >/dev/null 2>&1; then DC="docker compose"; else die "docker compose fehlt"; fi
 
@@ -139,7 +140,7 @@ Fertig. Druckdateien und Backups liegen jetzt auf \\\\$NAS\\$SHARE\\$SUBDIR.
 Die Originale bleiben vorerst unter $APP_DIR/data/*.vor-nas-$STAMP – nach ein paar Tagen löschen:
   sudo rm -rf $APP_DIR/data/library.vor-nas-$STAMP $APP_DIR/data/backups.vor-nas-$STAMP
 
-Hinweis Backrest: Die Freigabe "$SHARE" ist bisher nicht im Backup nach D-Syno – dort als Pfad ergänzen.
+Hinweis: Die Freigabe "$SHARE" in die eigene Datensicherung aufnehmen.
 
 Rückweg:
   cd $APP_DIR && sudo $DC stop
